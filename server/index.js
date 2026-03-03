@@ -7,6 +7,8 @@ import pool, { query } from './db.js';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import nodemailer from 'nodemailer';
+import crypto from 'crypto';
 
 dotenv.config();
 
@@ -134,6 +136,99 @@ app.post('/api/login', async (req, res) => {
         res.json({ token, user: { id: user.id, username: user.username, email: user.email, role: user.role } });
     } catch (err) {
         console.error(err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+app.post('/api/auth/forgot-password', async (req, res) => {
+    try {
+        const { email } = req.body;
+        const userResult = await query('SELECT * FROM users WHERE email = $1', [email]);
+
+        if (userResult.rows.length === 0) {
+            // For security, don't reveal if user exists
+            return res.json({ message: 'If an account exists with that email, a reset link has been sent.' });
+        }
+
+        const user = userResult.rows[0];
+        const token = crypto.randomBytes(32).toString('hex');
+        const expiry = new Date(Date.now() + 3600000); // 1 hour
+
+        await query(
+            'UPDATE users SET reset_token = $1, reset_token_expiry = $2 WHERE id = $3',
+            [token, expiry, user.id]
+        );
+
+        const resetLink = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password?token=${token}`;
+
+        // Configure Nodemailer
+        const transporter = nodemailer.createTransport({
+            host: process.env.EMAIL_HOST,
+            port: process.env.EMAIL_PORT,
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS
+            }
+        });
+
+        const mailOptions = {
+            from: `"HomeGuard" <${process.env.EMAIL_USER}>`,
+            to: user.email,
+            subject: 'Password Reset Request',
+            html: `
+                <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+                    <h2>Password Reset</h2>
+                    <p>You requested a password reset for your HomeGuard account.</p>
+                    <p>Click the button below to reset your password. This link will expire in 1 hour.</p>
+                    <a href="${resetLink}" style="display: inline-block; padding: 12px 24px; background-color: #3b82f6; color: white; text-decoration: none; border-radius: 6px;">Reset Password</a>
+                    <p>If you didn't request this, you can safely ignore this email.</p>
+                </div>
+            `
+        };
+
+        // For development, if SMTP not configured, log to console
+        if (!process.env.EMAIL_HOST) {
+            console.log('--- RESET LINK (Dev Mode) ---');
+            console.log(resetLink);
+            console.log('----------------------------');
+        } else {
+            await transporter.sendMail(mailOptions);
+        }
+
+        res.json({ message: 'If an account exists with that email, a reset link has been sent.' });
+    } catch (err) {
+        console.error('Forgot password error:', err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+app.post('/api/auth/reset-password', async (req, res) => {
+    try {
+        const { token, password } = req.body;
+
+        const userResult = await query(
+            'SELECT * FROM users WHERE reset_token = $1 AND reset_token_expiry > NOW()',
+            [token]
+        );
+
+        if (userResult.rows.length === 0) {
+            return res.status(400).json({ error: 'Invalid or expired reset token' });
+        }
+
+        const user = userResult.rows[0];
+
+        // Hash new password
+        const salt = await bcrypt.genSalt(10);
+        const passwordHash = await bcrypt.hash(password, salt);
+
+        await query(
+            'UPDATE users SET password_hash = $1, reset_token = NULL, reset_token_expiry = NULL WHERE id = $2',
+            [passwordHash, user.id]
+        );
+
+        res.json({ message: 'Password reset successfully. You can now login with your new password.' });
+    } catch (err) {
+        console.error('Reset password error:', err);
         res.status(500).json({ error: 'Server error' });
     }
 });

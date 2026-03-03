@@ -3,6 +3,8 @@ import Layout from './components/layout/Layout';
 import LandingPage from './pages/landing/LandingPage';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import ForgotPassword from './pages/auth/ForgotPassword';
+import ResetPassword from './pages/auth/ResetPassword';
 import OwnerDashboard from './pages/owner/OwnerDashboard';
 import AddProperty from './pages/owner/AddProperty';
 import ScheduleInspection from './pages/owner/ScheduleInspection';
@@ -24,6 +26,8 @@ function App() {
           <Route index element={<LandingPage />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="reset-password" element={<ResetPassword />} />
           <Route path="profile" element={<ProfilePage />} />
 
           <Route path="owner" element={<OwnerDashboard />} />

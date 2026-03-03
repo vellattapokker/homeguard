@@ -92,7 +92,7 @@ export default function Login() {
                                     <label className="text-xs font-bold text-slate-400 uppercase tracking-widest transition-colors group-focus-within:text-brand-blue">
                                         Password
                                     </label>
-                                    <Link to="#" className="text-xs font-semibold text-brand-blue hover:text-brand-blue-400 transition-colors">
+                                    <Link to="/forgot-password" title="Forgot Password?" className="text-xs font-semibold text-brand-blue hover:text-brand-blue-400 transition-colors">
                                         Forgot Password?
                                     </Link>
                                 </div>

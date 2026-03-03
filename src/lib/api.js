@@ -23,6 +23,8 @@ export const auth = {
     register: (data) => api.post('/register', data),
     login: (data) => api.post('/login', data),
     me: () => api.get('/me'),
+    forgotPassword: (data) => api.post('/auth/forgot-password', data),
+    resetPassword: (data) => api.post('/auth/reset-password', data),
 };
 
 export const common = {
