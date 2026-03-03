@@ -872,6 +872,127 @@ app.put('/api/admin/inspections/:id/assign', authenticateAdmin, async (req, res)
     }
 });
 
+// Feedback and Chat Routes
+
+// Feedback submission
+app.post('/api/feedback', authenticateToken, async (req, res) => {
+    try {
+        const { inspectionId, inspectorId, rating, comment, type } = req.body;
+        const ownerId = req.user.id;
+
+        const result = await query(
+            'INSERT INTO feedback (inspection_id, owner_id, inspector_id, rating, comment, type) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
+            [inspectionId, ownerId, inspectorId, rating, comment, type || 'feedback']
+        );
+
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error("Error submitting feedback:", err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Get feedback for an inspector
+app.get('/api/feedback/inspector/:id', authenticateToken, async (req, res) => {
+    try {
+        const result = await query(`
+            SELECT f.*, u.username as owner_name 
+            FROM feedback f
+            JOIN users u ON f.owner_id = u.id
+            WHERE f.inspector_id = $1
+            ORDER BY f.created_at DESC
+        `, [req.params.id]);
+        res.json(result.rows);
+    } catch (err) {
+        console.error("Error fetching feedback:", err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Chat: Get messages for an inspection
+app.get('/api/chat/:inspectionId', authenticateToken, async (req, res) => {
+    try {
+        const { inspectionId } = req.params;
+        const userId = req.user.id;
+
+        // Verify user is part of this inspection (owner, inspector, or admin)
+        const checkResult = await query(`
+            SELECT i.id, p.owner_id, i.inspector_id 
+            FROM inspections i
+            JOIN properties p ON i.property_id = p.id
+            WHERE i.id = $1
+        `, [inspectionId]);
+
+        if (checkResult.rows.length === 0) {
+            return res.status(404).json({ error: 'Inspection not found' });
+        }
+
+        const inspection = checkResult.rows[0];
+        if (req.user.role !== 'admin' && userId !== inspection.owner_id && userId !== inspection.inspector_id) {
+            return res.sendStatus(403);
+        }
+
+        const result = await query(`
+            SELECT m.*, u.username as sender_name 
+            FROM messages m
+            JOIN users u ON m.sender_id = u.id
+            WHERE m.inspection_id = $1
+            ORDER BY m.created_at ASC
+        `, [inspectionId]);
+
+        res.json(result.rows);
+    } catch (err) {
+        console.error("Error fetching chat messages:", err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Chat: Send message
+app.post('/api/chat/:inspectionId', authenticateToken, async (req, res) => {
+    try {
+        const { inspectionId } = req.params;
+        const { content, receiverId } = req.body;
+        const senderId = req.user.id;
+
+        // Verify user is part of this inspection
+        const checkResult = await query(`
+            SELECT i.id, p.owner_id, i.inspector_id 
+            FROM inspections i
+            JOIN properties p ON i.property_id = p.id
+            WHERE i.id = $1
+        `, [inspectionId]);
+
+        if (checkResult.rows.length === 0) {
+            return res.status(404).json({ error: 'Inspection not found' });
+        }
+
+        const inspection = checkResult.rows[0];
+        if (req.user.role !== 'admin' && senderId !== inspection.owner_id && senderId !== inspection.inspector_id) {
+            return res.sendStatus(403);
+        }
+
+        // Determine receiverId if not provided
+        let targetReceiverId = receiverId;
+        if (!targetReceiverId) {
+            targetReceiverId = (senderId === inspection.owner_id) ? inspection.inspector_id : inspection.owner_id;
+        }
+
+        if (!targetReceiverId) {
+            return res.status(400).json({ error: 'Receiver not identified. Inspector might not be assigned yet.' });
+        }
+
+        const result = await query(
+            'INSERT INTO messages (inspection_id, sender_id, receiver_id, content) VALUES ($1, $2, $3, $4) RETURNING *',
+            [inspectionId, senderId, targetReceiverId, content]
+        );
+
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error("Error sending message:", err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });

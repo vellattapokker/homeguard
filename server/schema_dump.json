@@ -1,0 +1,348 @@
+{
+  "users": [
+    {
+      "name": "aadhaar_number",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "aud",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "banned_until",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "confirmation_sent_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "confirmation_token",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "confirmed_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamp without time zone",
+      "nullable": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "deleted_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "email",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "email",
+      "type": "character varying",
+      "nullable": false
+    },
+    {
+      "name": "email_change",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "email_change_confirm_status",
+      "type": "smallint",
+      "nullable": true
+    },
+    {
+      "name": "email_change_sent_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "email_change_token_current",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "email_change_token_new",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "email_confirmed_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "encrypted_password",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "github_username",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "id",
+      "type": "uuid",
+      "nullable": false
+    },
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "instance_id",
+      "type": "uuid",
+      "nullable": true
+    },
+    {
+      "name": "invited_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "is_anonymous",
+      "type": "boolean",
+      "nullable": false
+    },
+    {
+      "name": "is_approved",
+      "type": "boolean",
+      "nullable": true
+    },
+    {
+      "name": "is_sso_user",
+      "type": "boolean",
+      "nullable": false
+    },
+    {
+      "name": "is_super_admin",
+      "type": "boolean",
+      "nullable": true
+    },
+    {
+      "name": "last_latitude",
+      "type": "double precision",
+      "nullable": true
+    },
+    {
+      "name": "last_longitude",
+      "type": "double precision",
+      "nullable": true
+    },
+    {
+      "name": "last_sign_in_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "location_updated_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "password_hash",
+      "type": "character varying",
+      "nullable": false
+    },
+    {
+      "name": "phone",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "phone",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "phone_change",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "phone_change_sent_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "phone_change_token",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "phone_confirmed_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "raw_app_meta_data",
+      "type": "jsonb",
+      "nullable": true
+    },
+    {
+      "name": "raw_user_meta_data",
+      "type": "jsonb",
+      "nullable": true
+    },
+    {
+      "name": "reauthentication_sent_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "reauthentication_token",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "recovery_sent_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "recovery_token",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "reset_token",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "reset_token_expiry",
+      "type": "timestamp without time zone",
+      "nullable": true
+    },
+    {
+      "name": "role",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "role",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+    },
+    {
+      "name": "username",
+      "type": "character varying",
+      "nullable": false
+    }
+  ],
+  "properties": [
+    {
+      "name": "address",
+      "type": "text",
+      "nullable": false
+    },
+    {
+      "name": "created_at",
+      "type": "timestamp without time zone",
+      "nullable": true
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "image_url",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "latitude",
+      "type": "double precision",
+      "nullable": true
+    },
+    {
+      "name": "longitude",
+      "type": "double precision",
+      "nullable": true
+    },
+    {
+      "name": "maps_link",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "owner_id",
+      "type": "integer",
+      "nullable": true
+    },
+    {
+      "name": "status",
+      "type": "character varying",
+      "nullable": true
+    },
+    {
+      "name": "title",
+      "type": "character varying",
+      "nullable": false
+    }
+  ],
+  "inspections": [
+    {
+      "name": "created_at",
+      "type": "timestamp without time zone",
+      "nullable": true
+    },
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "inspector_id",
+      "type": "integer",
+      "nullable": true
+    },
+    {
+      "name": "property_id",
+      "type": "integer",
+      "nullable": true
+    },
+    {
+      "name": "report_data",
+      "type": "jsonb",
+      "nullable": true
+    },
+    {
+      "name": "scheduled_date",
+      "type": "timestamp without time zone",
+      "nullable": true
+    },
+    {
+      "name": "status",
+      "type": "character varying",
+      "nullable": true
+    }
+  ]
+}

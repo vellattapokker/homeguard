@@ -1,13 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/common/Button";
-import { ArrowLeft, Loader2, Sparkles, Clock, CheckCircle, AlertTriangle, Building, Calendar, Package, BadgeIndianRupee } from "lucide-react";
+import { ArrowLeft, Loader2, Sparkles, Clock, CheckCircle, AlertTriangle, Building, Calendar, Package, BadgeIndianRupee, MessageCircle, Star } from "lucide-react";
 import { owner } from "../../lib/api";
+import ChatWindow from "../../components/common/ChatWindow";
+import FeedbackModal from "../../components/owner/FeedbackModal";
 
 export default function OwnerViewBookings() {
     const navigate = useNavigate();
     const [bookings, setBookings] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [activeChat, setActiveChat] = useState(null);
+    const [feedbackBooking, setFeedbackBooking] = useState(null);
 
     useEffect(() => {
         const fetchBookings = async () => {
@@ -142,13 +146,34 @@ export default function OwnerViewBookings() {
                                                 {booking.status.replace('_', ' ')}
                                             </div>
 
-                                            {booking.status === 'approved' && (
+                                            {booking.inspector_id && booking.status !== 'completed' && booking.status !== 'approved' && (
                                                 <Button
-                                                    onClick={() => navigate(`/owner/report/${booking.id}`)}
-                                                    className="w-full sm:w-auto bg-brand-purple hover:bg-brand-purple-600 border-none text-white h-11 px-6 rounded-2xl font-bold transition-all shadow-lg"
+                                                    variant="secondary"
+                                                    onClick={() => setActiveChat({ id: booking.id, title: booking.property })}
+                                                    className="w-full sm:w-auto hover:bg-brand-blue/20 h-11 px-5 rounded-2xl border-white/10"
+                                                    icon={MessageCircle}
                                                 >
-                                                    View Report
+                                                    Chat
                                                 </Button>
+                                            )}
+
+                                            {(booking.status === 'approved' || booking.status === 'completed') && (
+                                                <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                                                    <Button
+                                                        variant="ghost"
+                                                        onClick={() => setFeedbackBooking(booking)}
+                                                        className="w-full sm:w-auto hover:bg-amber-500/10 hover:text-amber-400 h-11 px-5 rounded-2xl border-white/5"
+                                                        icon={Star}
+                                                    >
+                                                        Review
+                                                    </Button>
+                                                    <Button
+                                                        onClick={() => navigate(`/owner/report/${booking.id}`)}
+                                                        className="w-full sm:w-auto bg-brand-purple hover:bg-brand-purple-600 border-none text-white h-11 px-6 rounded-2xl font-bold transition-all shadow-lg"
+                                                    >
+                                                        View Report
+                                                    </Button>
+                                                </div>
                                             )}
                                         </div>
                                     </div>
@@ -167,6 +192,24 @@ export default function OwnerViewBookings() {
                     </div>
                 )}
             </div>
+
+            {activeChat && (
+                <ChatWindow
+                    inspectionId={activeChat.id}
+                    title={activeChat.title}
+                    onClose={() => setActiveChat(null)}
+                />
+            )}
+
+            {feedbackBooking && (
+                <FeedbackModal
+                    inspection={feedbackBooking}
+                    onClose={() => setFeedbackBooking(null)}
+                    onSuccess={() => {
+                        // Refresh bookings to potentially hide review button if we added logic for that
+                    }}
+                />
+            )}
         </div>
     );
 }

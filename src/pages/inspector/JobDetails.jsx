@@ -7,6 +7,7 @@ import {
     Loader2, ChevronDown, ChevronUp, MessageSquare, Send, Check
 } from "lucide-react";
 import { useGeolocation } from "../../hooks/useGeolocation";
+import ChatWindow from "../../components/common/ChatWindow";
 
 const CHECKLIST = [
     {
@@ -148,6 +149,7 @@ export default function JobDetails() {
     const [photos, setPhotos] = useState([]);
     const [finalNotes, setFinalNotes] = useState("");
     const [submitted, setSubmitted] = useState(false);
+    const [showChat, setShowChat] = useState(false);
     const fileInputRef = useRef(null);
 
     const toggleCheck = (itemId) => {
@@ -198,6 +200,16 @@ export default function JobDetails() {
                     <p className="text-slate-400 text-sm font-medium">
                         Complete the checklist below to submit your inspection report.
                     </p>
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-4">
+                        <Button
+                            variant="secondary"
+                            onClick={() => setShowChat(true)}
+                            className="bg-brand-blue/10 hover:bg-brand-blue/20 text-brand-blue border-brand-blue/20"
+                            icon={MessageSquare}
+                        >
+                            Chat with Owner
+                        </Button>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -485,6 +497,14 @@ export default function JobDetails() {
                     </div>
                 </div>
             </div>
+
+            {showChat && (
+                <ChatWindow
+                    inspectionId={id}
+                    title="Chat with Owner"
+                    onClose={() => setShowChat(false)}
+                />
+            )}
         </div>
     );
 }

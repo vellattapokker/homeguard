@@ -66,4 +66,14 @@ export const inspector = {
     updateLocation: (data) => api.put('/inspector/location', data),
 };
 
+export const feedback = {
+    submit: (data) => api.post('/feedback', data),
+    getForInspector: (id) => api.get(`/feedback/inspector/${id}`),
+};
+
+export const chat = {
+    getMessages: (inspectionId) => api.get(`/chat/${inspectionId}`),
+    sendMessage: (inspectionId, data) => api.post(`/chat/${inspectionId}`, data),
+};
+
 export default api;
