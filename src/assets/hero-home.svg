@@ -1,0 +1,56 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skyGradient" x1="400" y1="0" x2="400" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="houseGradient" x1="400" y1="200" x2="400" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#334155"/>
+      <stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="windowGradient" x1="400" y1="300" x2="400" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0.1"/>
+    </linearGradient>
+    <filter id="blur">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="600" fill="url(#skyGradient)"/>
+  
+  <!-- Moon/Glow -->
+  <circle cx="700" cy="100" r="60" fill="#38BDF8" fill-opacity="0.1" filter="url(#blur)"/>
+  
+  <!-- House Structure -->
+  <path d="M200 500 L200 250 L400 150 L600 250 L600 500 Z" fill="url(#houseGradient)"/>
+  <rect x="220" y="270" width="360" height="20" fill="#475569"/> <!-- Roof Trim -->
+  
+  <!-- Modern Windows -->
+  <rect x="250" y="320" width="120" height="120" rx="4" fill="url(#windowGradient)"/>
+  <rect x="430" y="320" width="120" height="120" rx="4" fill="url(#windowGradient)"/>
+  
+  <!-- Door -->
+  <rect x="360" y="380" width="80" height="120" fill="#0F172A"/>
+  <rect x="360" y="380" width="80" height="120" stroke="#475569" stroke-width="2"/>
+  
+  <!-- Ground -->
+  <rect y="500" width="800" height="100" fill="#0F172A"/>
+  
+  <!-- Tech Overlay Elements -->
+  <circle cx="200" cy="250" r="4" fill="#38BDF8">
+    <animate attributeName="opacity" values="1;0.2;1" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="600" cy="250" r="4" fill="#38BDF8">
+    <animate attributeName="opacity" values="0.2;1;0.2" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <path d="M200 250 L250 320" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.3"/>
+  <path d="M600 250 L550 320" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.3"/>
+
+  <!-- Shield Icon Overlay -->
+  <g transform="translate(680, 480)">
+    <circle cx="30" cy="30" r="25" fill="#38BDF8" fill-opacity="0.2"/>
+    <path d="M30 15 L45 22 V35 C45 45 30 50 30 50 C30 50 15 45 15 35 V22 L30 15Z" fill="#38BDF8"/>
+  </g>
+</svg>
