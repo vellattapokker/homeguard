@@ -84,8 +84,8 @@ app.post('/api/register', async (req, res) => {
 
         // Insert user
         const newUser = await query(
-            'INSERT INTO users (username, email, password_hash, role, aadhaar_number, is_approved) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, username, email, role, is_approved',
-            [username, email, passwordHash, role || 'owner', aadhaar, isApproved]
+            'INSERT INTO users (username, email, password_hash, role, aadhaar_number, is_approved, phone) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, username, email, role, is_approved, phone',
+            [username, email, passwordHash, role || 'owner', aadhaar, isApproved, phone]
         );
 
         if (!isApproved) {
@@ -157,6 +157,68 @@ app.get('/api/me', authenticateToken, async (req, res) => {
         const userResult = await query('SELECT id, username, email, role FROM users WHERE id = $1', [req.user.id]);
         res.json(userResult.rows[0]);
     } catch (err) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Profile Routes
+app.get('/api/profile', authenticateToken, async (req, res) => {
+    try {
+        const userResult = await query('SELECT id, username, email, role, phone, aadhaar_number, created_at, is_approved FROM users WHERE id = $1', [req.user.id]);
+        if (userResult.rows.length === 0) return res.status(404).json({ error: 'User not found' });
+
+        const user = userResult.rows[0];
+        let stats = null;
+
+        if (user.role === 'owner') {
+            const propertiesCount = await query('SELECT COUNT(*) FROM properties WHERE owner_id = $1', [user.id]);
+            const inspections = await query('SELECT i.status FROM inspections i JOIN properties p ON i.property_id = p.id WHERE p.owner_id = $1', [user.id]);
+
+            stats = {
+                totalProperties: parseInt(propertiesCount.rows[0].count) || 0,
+                totalInspections: inspections.rows.length || 0,
+                completedInspections: inspections.rows.filter(item => item.status === 'completed' || item.status === 'approved').length || 0
+            };
+        } else if (user.role === 'inspector') {
+            const jobs = await query("SELECT status FROM inspections WHERE inspector_id = $1", [user.id]);
+            stats = {
+                totalAssigned: jobs.rows.length || 0,
+                completedJobs: jobs.rows.filter(j => j.status === 'completed' || j.status === 'approved').length || 0,
+                pendingJobs: jobs.rows.filter(j => j.status === 'scheduled' || j.status === 'in_progress').length || 0
+            };
+        } else if (user.role === 'admin') {
+            const usersCount = await query("SELECT COUNT(*) FROM users");
+            const propsCount = await query("SELECT COUNT(*) FROM properties");
+            const inspsCount = await query("SELECT COUNT(*) FROM inspections");
+
+            stats = {
+                totalUsers: parseInt(usersCount.rows[0].count) || 0,
+                totalProperties: parseInt(propsCount.rows[0].count) || 0,
+                totalInspections: parseInt(inspsCount.rows[0].count) || 0
+            };
+        }
+
+        res.json({ ...user, stats });
+    } catch (err) {
+        console.error("Error fetching profile:", err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+app.put('/api/profile', authenticateToken, async (req, res) => {
+    try {
+        const { username, email, phone } = req.body;
+
+        const result = await query(
+            'UPDATE users SET username = $1, email = $2, phone = $3 WHERE id = $4 RETURNING id, username, email, role, phone, aadhaar_number, created_at, is_approved',
+            [username, email, phone, req.user.id]
+        );
+
+        if (result.rows.length === 0) return res.status(404).json({ error: 'User not found' });
+
+        res.json(result.rows[0]);
+    } catch (err) {
+        console.error("Error updating profile:", err);
         res.status(500).json({ error: 'Server error' });
     }
 });
