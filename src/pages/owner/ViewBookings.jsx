@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/common/Button";
-import { ArrowLeft, Loader2, Sparkles, Clock, CheckCircle, AlertTriangle, Building, Calendar, Package } from "lucide-react";
+import { ArrowLeft, Loader2, Sparkles, Clock, CheckCircle, AlertTriangle, Building, Calendar, Package, BadgeIndianRupee } from "lucide-react";
 import { owner } from "../../lib/api";
 
 export default function OwnerViewBookings() {
@@ -97,7 +97,7 @@ export default function OwnerViewBookings() {
                                                 </div>
                                             </div>
 
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                                                 <div className="flex items-center gap-3">
                                                     <Calendar className="w-5 h-5 text-slate-500" />
                                                     <div>
@@ -117,6 +117,17 @@ export default function OwnerViewBookings() {
                                                     <div>
                                                         <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Plan</p>
                                                         <p className="text-sm font-bold text-slate-200 capitalize">{reportData.packageType || 'Basic Check'}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-3">
+                                                    <BadgeIndianRupee className="w-5 h-5 text-slate-500" />
+                                                    <div>
+                                                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Payment</p>
+                                                        {reportData.paymentStatus === 'paid' ? (
+                                                            <p className="text-sm font-bold text-emerald-400">₹{Number(reportData.paymentAmount).toLocaleString('en-IN')} Paid ✓</p>
+                                                        ) : (
+                                                            <p className="text-sm font-bold text-amber-400">Unpaid</p>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>

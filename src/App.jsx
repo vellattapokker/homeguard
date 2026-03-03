@@ -14,6 +14,7 @@ import ReportView from './pages/admin/ReportView';
 import UserManagement from './pages/admin/UserManagement';
 import AdminViewBookings from './pages/admin/ViewBookings';
 import OwnerViewBookings from './pages/owner/ViewBookings';
+import ProfilePage from './pages/common/ProfilePage';
 
 function App() {
   return (
@@ -23,6 +24,8 @@ function App() {
           <Route index element={<LandingPage />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
+          <Route path="profile" element={<ProfilePage />} />
+
           <Route path="owner" element={<OwnerDashboard />} />
           <Route path="owner/add-property" element={<AddProperty />} />
           <Route path="owner/schedule" element={<ScheduleInspection />} />

@@ -49,10 +49,10 @@ export default function Layout() {
                                         </Link>
                                     </>
                                 )}
-                                <span className="text-sm font-medium text-slate-400 hidden sm:flex items-center gap-2 border-l border-white/10 pl-4 ml-2">
-                                    <User className="w-4 h-4" />
-                                    <span className="capitalize text-slate-200">{user?.role || 'User'}</span>
-                                </span>
+                                <Link to="/profile" className="flex items-center gap-2 border-l border-white/10 pl-4 ml-2 hover:bg-white/5 px-2 py-1 rounded-lg transition-colors group cursor-pointer">
+                                    <User className="w-4 h-4 text-slate-400 group-hover:text-brand-purple-400" />
+                                    <span className="capitalize text-slate-200 text-sm font-medium group-hover:text-white">{user?.role || 'User'}</span>
+                                </Link>
                                 <button
                                     onClick={handleLogout}
                                     className="flex items-center gap-2 text-sm font-semibold text-rose-400 hover:text-rose-300 transition-colors bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 rounded-lg border border-rose-500/20"
