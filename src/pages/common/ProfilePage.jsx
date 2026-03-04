@@ -313,20 +313,22 @@ export default function ProfilePage() {
                                             </div>
                                         </div>
 
-                                        {/* Aadhaar Number (Read Only) */}
-                                        <div className="md:col-span-2">
-                                            <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 ml-1">
-                                                <Shield className="w-4 h-4" /> Govt. ID (Aadhaar)
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={profile.aadhaar_number ? `•••• •••• ${profile.aadhaar_number.slice(-4)}` : 'Not provided'}
-                                                readOnly
-                                                disabled
-                                                className="w-full h-14 rounded-2xl border border-white/5 bg-black/20 px-5 text-base text-slate-500 cursor-not-allowed font-medium shadow-inner"
-                                            />
-                                            <p className="text-xs text-slate-500 mt-2 ml-2 font-medium">For security reasons, your Govt. ID cannot be changed here.</p>
-                                        </div>
+                                        {/* Aadhaar Number (Read Only) - Only for Inspectors */}
+                                        {profile.role === 'inspector' && (
+                                            <div className="md:col-span-2">
+                                                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 ml-1">
+                                                    <Shield className="w-4 h-4" /> Govt. ID (Aadhaar)
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={profile.aadhaar_number ? `•••• •••• ${profile.aadhaar_number.slice(-4)}` : 'Not provided'}
+                                                    readOnly
+                                                    disabled
+                                                    className="w-full h-14 rounded-2xl border border-white/5 bg-black/20 px-5 text-base text-slate-500 cursor-not-allowed font-medium shadow-inner"
+                                                />
+                                                <p className="text-xs text-slate-500 mt-2 ml-2 font-medium">For security reasons, your Govt. ID cannot be changed here.</p>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
 

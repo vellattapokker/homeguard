@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../components/common/Card";
 import Button from "../../components/common/Button";
-import { Plus, Home, Calendar, AlertTriangle, Sparkles, ArrowRight, Building, Clock, CheckCircle, Loader2 } from "lucide-react";
+import { Plus, Home, Calendar, AlertTriangle, Sparkles, ArrowRight, Building, Clock, CheckCircle, Loader2, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { owner } from "../../lib/api";
+import ChatWindow from "../../components/common/ChatWindow";
 
 export default function OwnerDashboard() {
     const [statsData, setStatsData] = useState(null);
     const [recentActivity, setRecentActivity] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [activeChat, setActiveChat] = useState(null);
 
     const userString = localStorage.getItem('user');
     const user = userString ? JSON.parse(userString) : null;
@@ -77,8 +79,8 @@ export default function OwnerDashboard() {
                     </div>
 
                     <Link to="/owner/add-property">
-                        <Button className="h-11 bg-white hover:bg-slate-100 text-slate-900 border-none shadow-[0_0_30px_-5px_rgba(255,255,255,0.2)] transition-all duration-300 rounded-xl px-6 font-semibold group flex items-center gap-2">
-                            <Plus className="w-4 h-4" /> Add Property
+                        <Button className="h-11 bg-gradient-to-r from-brand-blue to-brand-indigo hover:from-brand-indigo hover:to-brand-purple text-white border-none shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)] transition-all duration-300 rounded-xl px-6 font-bold group flex items-center gap-2">
+                            <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-500" /> Add Property
                         </Button>
                     </Link>
                 </div>
@@ -133,13 +135,24 @@ export default function OwnerDashboard() {
                                                 <p className="text-sm text-slate-400 font-medium">{activity.type} &bull; <span className="text-slate-500">{new Date(activity.date).toLocaleDateString()}</span></p>
                                             </div>
                                         </div>
-                                        <span className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider
-                                            ${activity.status === "completed" || activity.status === "approved" ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-[0_0_15px_-3px_rgba(16,185,129,0.2)]" :
-                                                activity.status === "review_pending" ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 shadow-[0_0_15px_-3px_rgba(245,158,11,0.2)]" :
-                                                    "bg-blue-500/10 text-blue-400 border border-blue-500/20 shadow-[0_0_15px_-3px_rgba(59,130,246,0.2)]"
-                                            }`}>
-                                            {activity.status.replace('_', ' ')}
-                                        </span>
+                                        <div className="flex items-center gap-3">
+                                            <span className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider
+                                                ${activity.status === "completed" || activity.status === "approved" ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-[0_0_15px_-3px_rgba(16,185,129,0.2)]" :
+                                                    activity.status === "review_pending" ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 shadow-[0_0_15px_-3px_rgba(245,158,11,0.2)]" :
+                                                        "bg-blue-500/10 text-blue-400 border border-blue-500/20 shadow-[0_0_15px_-3px_rgba(59,130,246,0.2)]"
+                                                }`}>
+                                                {activity.status.replace('_', ' ')}
+                                            </span>
+                                            {activity.inspector_id && (
+                                                <button
+                                                    onClick={() => setActiveChat({ id: activity.id, title: activity.property })}
+                                                    className="p-2 rounded-xl bg-brand-blue/10 text-brand-blue border border-brand-blue/20 hover:bg-brand-blue/20 transition-all shadow-sm"
+                                                    title="Chat with Inspector"
+                                                >
+                                                    <MessageCircle className="w-5 h-5" />
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
                                 ))
                             )}
@@ -156,27 +169,55 @@ export default function OwnerDashboard() {
                         </div>
 
                         <div className="p-8 flex flex-col gap-4">
-                            <Link to="/owner/properties" className="w-full">
-                                <Button className="w-full h-auto py-5 bg-white/5 hover:bg-brand-blue/20 text-slate-200 hover:text-white border border-white/10 hover:border-brand-blue/50 transition-all duration-300 rounded-2xl font-semibold flex flex-col items-center justify-center gap-3 group">
-                                    <div className="p-3 rounded-full bg-brand-blue/10 group-hover:bg-brand-blue/20 transition-colors">
-                                        <Home className="h-6 w-6 text-brand-blue" />
+                            <Link to="/owner/add-property" className="w-full">
+                                <Button className="w-full h-auto py-5 bg-white/5 hover:bg-brand-blue/20 text-slate-200 hover:text-white border border-white/10 hover:border-brand-blue/50 transition-all duration-300 rounded-2xl font-semibold flex flex-col items-center justify-center gap-3 group relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 w-24 h-24 bg-brand-blue/5 rounded-full blur-2xl -mr-8 -mt-8 group-hover:bg-brand-blue/10 transition-colors" />
+                                    <div className="p-3 rounded-full bg-brand-blue/10 group-hover:bg-brand-blue/20 transition-colors relative z-10">
+                                        <Plus className="h-6 w-6 text-brand-blue group-hover:rotate-90 transition-transform duration-500" />
                                     </div>
-                                    View Properties
+                                    <div className="text-center relative z-10">
+                                        <div className="font-bold">Add Property</div>
+                                        <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider mt-0.5">Register New Unit</p>
+                                    </div>
+                                </Button>
+                            </Link>
+
+                            <Link to="/owner/properties" className="w-full">
+                                <Button className="w-full h-auto py-5 bg-white/5 hover:bg-slate-800/50 text-slate-200 hover:text-white border border-white/10 hover:border-white/20 transition-all duration-300 rounded-2xl font-semibold flex flex-col items-center justify-center gap-3 group">
+                                    <div className="p-3 rounded-full bg-slate-800 group-hover:bg-slate-700 transition-colors">
+                                        <Home className="h-6 w-6 text-slate-400 group-hover:text-white" />
+                                    </div>
+                                    <div className="text-center">
+                                        <div className="font-bold">View Properties</div>
+                                        <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider mt-0.5">Manage Portfolio</p>
+                                    </div>
                                 </Button>
                             </Link>
 
                             <Link to="/owner/schedule" className="w-full">
-                                <Button className="w-full h-auto py-5 bg-white/5 hover:bg-brand-purple/20 text-slate-200 hover:text-white border border-white/10 hover:border-brand-purple/50 transition-all duration-300 rounded-2xl font-semibold flex flex-col items-center justify-center gap-3 group">
-                                    <div className="p-3 rounded-full bg-brand-purple/10 group-hover:bg-brand-purple/20 transition-colors">
+                                <Button className="w-full h-auto py-5 bg-white/5 hover:bg-brand-purple/20 text-slate-200 hover:text-white border border-white/10 hover:border-brand-purple/50 transition-all duration-300 rounded-2xl font-semibold flex flex-col items-center justify-center gap-3 group relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 w-24 h-24 bg-brand-purple/5 rounded-full blur-2xl -mr-8 -mt-8 group-hover:bg-brand-purple/10 transition-colors" />
+                                    <div className="p-3 rounded-full bg-brand-purple/10 group-hover:bg-brand-purple/20 transition-colors relative z-10">
                                         <Calendar className="h-6 w-6 text-brand-purple-400" />
                                     </div>
-                                    Schedule Check
+                                    <div className="text-center relative z-10">
+                                        <div className="font-bold">Schedule Check</div>
+                                        <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider mt-0.5">Book Inspection</p>
+                                    </div>
                                 </Button>
                             </Link>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {activeChat && (
+                <ChatWindow
+                    inspectionId={activeChat.id}
+                    title={activeChat.title}
+                    onClose={() => setActiveChat(null)}
+                />
+            )}
         </div>
     );
 }

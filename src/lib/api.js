@@ -43,6 +43,7 @@ export const admin = {
     getPendingInspectors: () => api.get('/admin/inspectors/pending'),
     approveInspector: (id) => api.put(`/admin/inspectors/${id}/approve`),
     getAllUsers: () => api.get('/admin/users'),
+    updateUserRole: (id, role) => api.patch(`/admin/users/${id}/role`, { role }),
     deleteUser: (id) => api.delete(`/admin/users/${id}`),
     getProperties: () => api.get('/admin/properties'),
     getApprovedInspectors: () => api.get('/admin/inspectors/approved'),
@@ -74,6 +75,12 @@ export const feedback = {
 export const chat = {
     getMessages: (inspectionId) => api.get(`/chat/${inspectionId}`),
     sendMessage: (inspectionId, data) => api.post(`/chat/${inspectionId}`, data),
+};
+
+export const notifications = {
+    getAll: () => api.get('/notifications'),
+    markAsRead: (id) => api.patch(`/notifications/${id}/read`),
+    delete: (id) => api.delete(`/notifications/${id}`),
 };
 
 export default api;

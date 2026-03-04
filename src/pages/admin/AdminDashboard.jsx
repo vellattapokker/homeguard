@@ -189,7 +189,10 @@ export default function AdminDashboard() {
                             )}
                         </div>
 
-                        <Button onClick={() => navigate('/admin/users')} className="h-11 bg-white hover:bg-slate-100 text-slate-900 border-none shadow-[0_0_30px_-5px_rgba(255,255,255,0.2)] transition-all duration-300 rounded-xl px-6 font-semibold group flex items-center gap-2">
+                        <Button
+                            onClick={() => navigate('/admin/users')}
+                            className="h-11 bg-gradient-to-r from-brand-blue to-brand-indigo hover:from-brand-indigo hover:to-brand-purple text-white border-none shadow-[0_0_30px_-5px_rgba(59,130,246,0.3)] transition-all duration-300 rounded-xl px-6 font-bold group flex items-center gap-2"
+                        >
                             Manage Users <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </Button>
                         <Button onClick={handleLogout} className="h-11 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 shadow-[0_0_30px_-5px_rgba(244,63,94,0.1)] transition-all duration-300 rounded-xl px-5 font-semibold group flex items-center gap-2">
@@ -220,7 +223,58 @@ export default function AdminDashboard() {
                     ))}
                 </div>
 
-                {/* Pending Inspectors Queue */}
+                {/* Quick Actions */}
+                <div className="mb-12">
+                    <h2 className="text-sm font-bold text-slate-500 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-brand-blue" /> Quick Access
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div
+                            onClick={() => navigate('/admin/users')}
+                            className="group bg-slate-900/40 backdrop-blur-xl border border-white/5 p-6 rounded-3xl hover:border-brand-blue/30 cursor-pointer transition-all duration-500 relative overflow-hidden"
+                        >
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-brand-blue/5 rounded-full blur-3xl -mr-10 -mt-10 group-hover:bg-brand-blue/10 transition-colors" />
+                            <div className="flex items-center gap-5 mb-4 relative z-10">
+                                <div className="w-12 h-12 rounded-2xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center text-brand-blue group-hover:scale-110 transition-transform duration-500">
+                                    <Users className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-bold text-white group-hover:text-brand-blue transition-colors">Manage Users</h3>
+                                    <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">Control Access & Roles</p>
+                                </div>
+                            </div>
+                            <p className="text-slate-400 text-sm leading-relaxed mb-6 group-hover:text-slate-300 transition-colors">
+                                Add, remove, or change roles for all platform users including owners and inspectors.
+                            </p>
+                            <div className="flex items-center text-brand-blue text-xs font-bold uppercase tracking-widest gap-2">
+                                Go to Management <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                            </div>
+                        </div>
+
+                        {/* Add other quick actions if needed, like Reports or Settings */}
+                        <div
+                            onClick={() => navigate('/admin/bookings')}
+                            className="group bg-slate-900/40 backdrop-blur-xl border border-white/5 p-6 rounded-3xl hover:border-brand-purple/30 cursor-pointer transition-all duration-500 relative overflow-hidden"
+                        >
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-brand-purple/5 rounded-full blur-3xl -mr-10 -mt-10 group-hover:bg-brand-purple/10 transition-colors" />
+                            <div className="flex items-center gap-5 mb-4 relative z-10">
+                                <div className="w-12 h-12 rounded-2xl bg-brand-purple/10 border border-brand-purple/20 flex items-center justify-center text-brand-purple group-hover:scale-110 transition-transform duration-500">
+                                    <FileText className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-bold text-white group-hover:text-brand-purple transition-colors">Inspection Logs</h3>
+                                    <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">Review All Reports</p>
+                                </div>
+                            </div>
+                            <p className="text-slate-400 text-sm leading-relaxed mb-6 group-hover:text-slate-300 transition-colors">
+                                Comprehensive history of all property inspections and certification statuses.
+                            </p>
+                            <div className="flex items-center text-brand-purple text-xs font-bold uppercase tracking-widest gap-2">
+                                View Records <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div className="mb-12 bg-indigo-500/10 border border-indigo-500/20 rounded-3xl p-6 sm:p-8 backdrop-blur-xl relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-[80px]" />
                     <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-6">

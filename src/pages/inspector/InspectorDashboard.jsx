@@ -1,15 +1,17 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../../components/common/Button";
-import { MapPin, Calendar, CheckCircle, Navigation, ShieldCheck, Activity, LogOut, Loader2 } from "lucide-react";
+import { MapPin, Calendar, CheckCircle, Navigation, ShieldCheck, Activity, LogOut, Loader2, MessageCircle } from "lucide-react";
 import { useGeolocation } from "../../hooks/useGeolocation";
 import { inspector } from "../../lib/api";
+import ChatWindow from "../../components/common/ChatWindow";
 
 export default function InspectorDashboard() {
     const { location, loading: geoLoading, error: geoError } = useGeolocation();
     const navigate = useNavigate();
     const [jobs, setJobs] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [activeChat, setActiveChat] = useState(null);
     const [error, setError] = useState('');
 
     useEffect(() => {
@@ -158,6 +160,13 @@ export default function InspectorDashboard() {
                                                 >
                                                     <Navigation className="h-4 w-4 mr-2 text-brand-blue" /> Navigate
                                                 </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    onClick={() => setActiveChat({ id: job.id, title: job.property })}
+                                                    className="flex-1 w-full bg-slate-900/50 border border-white/5 text-slate-300 hover:bg-brand-blue/10 hover:text-brand-blue rounded-xl font-semibold h-11"
+                                                >
+                                                    <MessageCircle className="h-4 w-4 mr-2" /> Chat
+                                                </Button>
                                                 <Link to={`/inspector/job/${job.id}`} className="flex-1 w-full block">
                                                     <Button className="w-full bg-brand-blue hover:bg-brand-blue-600 text-white border-none shadow-[0_0_20px_-5px_rgba(59,130,246,0.4)] rounded-xl font-semibold h-11">
                                                         Start Inspection
@@ -180,6 +189,14 @@ export default function InspectorDashboard() {
                     </div>
                 </div>
             </div>
+
+            {activeChat && (
+                <ChatWindow
+                    inspectionId={activeChat.id}
+                    title="Chat with Owner"
+                    onClose={() => setActiveChat(null)}
+                />
+            )}
         </div>
     );
 }

@@ -140,6 +140,18 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
+// Helper to create notifications
+const createNotification = async (userId, type, title, message, link) => {
+    try {
+        await query(
+            'INSERT INTO notifications (user_id, type, title, message, link) VALUES ($1, $2, $3, $4, $5)',
+            [userId, type, title, message, link]
+        );
+    } catch (err) {
+        console.error("Error creating notification:", err);
+    }
+};
+
 app.post('/api/auth/forgot-password', async (req, res) => {
     try {
         const { email } = req.body;
@@ -395,9 +407,12 @@ app.get('/api/owner/inspections', authenticateOwner, async (req, res) => {
                 'Inspection' as type, 
                 i.status, 
                 i.scheduled_date as date,
-                i.report_data
+                i.report_data,
+                i.inspector_id,
+                u.username as inspector_name
             FROM inspections i
             JOIN properties p ON i.property_id = p.id
+            LEFT JOIN users u ON i.inspector_id = u.id
             WHERE p.owner_id = $1
             ORDER BY i.created_at DESC
         `, [ownerId]);
@@ -417,7 +432,8 @@ app.get('/api/owner/activity', authenticateOwner, async (req, res) => {
                 p.title as property, 
                 'Inspection' as type, 
                 i.status, 
-                i.scheduled_date as date
+                i.scheduled_date as date,
+                i.inspector_id
             FROM inspections i
             JOIN properties p ON i.property_id = p.id
             WHERE p.owner_id = $1
@@ -779,6 +795,34 @@ app.get('/api/admin/users', authenticateAdmin, async (req, res) => {
     }
 });
 
+app.patch('/api/admin/users/:id/role', authenticateAdmin, async (req, res) => {
+    try {
+        const { role } = req.body;
+        if (!['owner', 'inspector', 'admin'].includes(role)) {
+            return res.status(400).json({ error: 'Invalid role' });
+        }
+
+        // Prevent changing own role if critical
+        if (req.params.id === req.user.id.toString() && role !== 'admin') {
+            return res.status(400).json({ error: 'You cannot demote yourself from admin.' });
+        }
+
+        const result = await query(
+            'UPDATE users SET role = $1 WHERE id = $2 RETURNING id, username, role',
+            [role, req.params.id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json({ message: 'Role updated successfully', user: result.rows[0] });
+    } catch (err) {
+        console.error("Error updating user role:", err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
 app.delete('/api/admin/users/:id', authenticateAdmin, async (req, res) => {
     try {
         // Prevent deleting oneself
@@ -864,6 +908,15 @@ app.put('/api/admin/inspections/:id/assign', authenticateAdmin, async (req, res)
         if (result.rows.length === 0) {
             return res.status(404).json({ error: 'Inspection not found.' });
         }
+
+        // Notify Inspector
+        await createNotification(
+            inspectorId,
+            'assignment',
+            'New Work Allocated',
+            'You have been assigned a new property inspection.',
+            `/inspector`
+        );
 
         res.json(result.rows[0]);
     } catch (err) {
@@ -986,9 +1039,58 @@ app.post('/api/chat/:inspectionId', authenticateToken, async (req, res) => {
             [inspectionId, senderId, targetReceiverId, content]
         );
 
+        // Notify Receiver
+        await createNotification(
+            targetReceiverId,
+            'chat',
+            'New Message',
+            `${req.user.username} sent you a message regarding ${inspection.property_title || 'an inspection'}`,
+            null // Chat is handled in dashboard modals
+        );
+
         res.status(201).json(result.rows[0]);
     } catch (err) {
         console.error("Error sending message:", err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Notification Endpoints
+app.get('/api/notifications', authenticateToken, async (req, res) => {
+    try {
+        const result = await query(
+            'SELECT * FROM notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50',
+            [req.user.id]
+        );
+        res.json(result.rows);
+    } catch (err) {
+        console.error("Error fetching notifications:", err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+app.patch('/api/notifications/:id/read', authenticateToken, async (req, res) => {
+    try {
+        await query(
+            'UPDATE notifications SET is_read = true WHERE id = $1 AND user_id = $2',
+            [req.params.id, req.user.id]
+        );
+        res.json({ message: 'Notification marked as read' });
+    } catch (err) {
+        console.error("Error marking notification as read:", err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+app.delete('/api/notifications/:id', authenticateToken, async (req, res) => {
+    try {
+        await query(
+            'DELETE FROM notifications WHERE id = $1 AND user_id = $2',
+            [req.params.id, req.user.id]
+        );
+        res.json({ message: 'Notification deleted' });
+    } catch (err) {
+        console.error("Error deleting notification:", err);
         res.status(500).json({ error: 'Server error' });
     }
 });

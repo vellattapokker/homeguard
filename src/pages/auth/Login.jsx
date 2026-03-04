@@ -110,7 +110,7 @@ export default function Login() {
                         </div>
 
                         <Button
-                            className="w-full h-12 bg-white hover:bg-slate-100 text-slate-900 hover:text-slate-950 border-none shadow-[0_0_40px_-10px_rgba(255,255,255,0.3)] transition-all duration-500 group rounded-xl text-sm font-semibold mt-2 flex items-center justify-center overflow-hidden relative"
+                            className="w-full h-12 bg-gradient-to-r from-brand-blue to-brand-indigo hover:from-brand-indigo hover:to-brand-purple text-white border-none shadow-[0_0_40px_-10px_rgba(59,130,246,0.3)] transition-all duration-500 group rounded-xl text-sm font-bold mt-2 flex items-center justify-center overflow-hidden relative"
                             type="submit"
                             isLoading={isLoading}
                         >

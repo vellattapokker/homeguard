@@ -1,5 +1,6 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { LogOut, User } from 'lucide-react';
+import NotificationCenter from '../common/NotificationCenter';
 
 export default function Layout() {
     const navigate = useNavigate();
@@ -34,7 +35,7 @@ export default function Layout() {
                                         <Link to="/admin/bookings" className="text-sm font-semibold text-slate-300 hover:text-white transition-colors">
                                             Bookings
                                         </Link>
-                                        <Link to="/admin/users" className="text-sm font-semibold text-brand-blue hover:text-brand-blue-400 transition-colors">
+                                        <Link to="/admin/users" className="text-sm font-bold bg-brand-blue/10 text-brand-blue hover:bg-brand-blue hover:text-white px-4 py-1.5 rounded-xl border border-brand-blue/20 transition-all duration-300">
                                             Manage Users
                                         </Link>
                                     </>
@@ -44,8 +45,14 @@ export default function Layout() {
                                         <Link to="/owner" className="text-sm font-semibold text-slate-300 hover:text-white transition-colors">
                                             Dashboard
                                         </Link>
+                                        <Link to="/owner/properties" className="text-sm font-semibold text-slate-300 hover:text-white transition-colors">
+                                            My Properties
+                                        </Link>
                                         <Link to="/owner/bookings" className="text-sm font-semibold text-brand-purple-400 hover:text-brand-purple-300 transition-colors">
                                             My Bookings
+                                        </Link>
+                                        <Link to="/owner/add-property" className="text-sm font-bold bg-brand-blue/10 text-brand-blue hover:bg-brand-blue hover:text-white px-4 py-1.5 rounded-xl border border-brand-blue/20 transition-all duration-300">
+                                            Add Property
                                         </Link>
                                     </>
                                 )}
@@ -53,6 +60,7 @@ export default function Layout() {
                                     <User className="w-4 h-4 text-slate-400 group-hover:text-brand-purple-400" />
                                     <span className="capitalize text-slate-200 text-sm font-medium group-hover:text-white">{user?.role || 'User'}</span>
                                 </Link>
+                                <NotificationCenter />
                                 <button
                                     onClick={handleLogout}
                                     className="flex items-center gap-2 text-sm font-semibold text-rose-400 hover:text-rose-300 transition-colors bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 rounded-lg border border-rose-500/20"
@@ -62,7 +70,7 @@ export default function Layout() {
                                 </button>
                             </div>
                         ) : (
-                            <Link to="/login" className="text-sm font-semibold text-brand-blue hover:text-brand-blue-400 transition-colors">
+                            <Link to="/login" className="px-5 py-2 rounded-xl bg-brand-blue/10 text-brand-blue border border-brand-blue/20 hover:bg-brand-blue hover:text-white text-sm font-bold transition-all duration-300">
                                 Sign In
                             </Link>
                         )}
